@@ -291,7 +291,7 @@ async function publish(tmpl, { quiet = false } = {}){
   let wait = null, cancel = null;
   if (me){
     const amber = remote && remote.s.user === me;
-    const how = amber ? "Amberに許可の画面が出ます。出てこないときは、Amberのアプリを開いてください。" : "拡張機能（nos2xなど）の許可の小窓が出ます。見当たらないときは、別の窓の裏に隠れていないか、ブラウザ右上の拡張機能のアイコンを見てください。";
+    const how = amber ? "Amberに許可の画面が出ます。出てこないときは、Amberのアプリを開いてください。" : "拡張機能（nos2xなど）の許可の小窓が出ます。見当たらないときは、別の窓の裏に隠れていないか、ブラウザ右上の拡張機能のアイコンを見てください。Nostrの拡張機能が2つ以上入っていると、取り合って止まることがあります。そのときは使わない方をオフにしてください。";
     const stop = new Promise((_, no) => { cancel = () => no(new Error("やめました")); });
     wait = modal(`<h3>署名を許可してください</h3><p class="muted" style="margin:0 0 8px">${how}許可すると、ここは自動で閉じます。</p><div class="row"><span class="spacer"></span><button class="btn" data-close>やめる</button></div>`, () => cancel && cancel());
     try { ev = await Promise.race([signAny(tmpl), stop]); }
