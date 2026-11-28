@@ -288,9 +288,17 @@ async function signLocal(tmpl){
 }
 async function publish(tmpl, { quiet = false } = {}){
   let ev;
-  if (me && remote && remote.s.user === me) toast("署名アプリで許可してください");
-  try { ev = await signAny(tmpl); }
-  catch (e){ toast(e && e.message ? e.message : "署名できませんでした"); return null; }
+  let wait = null, cancel = null;
+  if (me && remote && remote.s.user === me){
+    const stop = new Promise((_, no) => { cancel = () => no(new Error("やめました")); });
+    wait = modal(`<h3>署名アプリで許可してください</h3><p class="muted" style="margin:0 0 8px">Amberに許可の画面が出ます。出てこないときは、Amberのアプリを開いてください。許可すると、ここは自動で閉じます。</p><div class="row"><span class="spacer"></span><button class="btn" data-close>やめる</button></div>`, () => cancel && cancel());
+    try { ev = await Promise.race([signAny(tmpl), stop]); }
+    catch (e){ cancel = null; wait.close(); toast(e && e.message ? e.message : "署名できませんでした"); return null; }
+    cancel = null; wait.close();
+  } else {
+    try { ev = await signAny(tmpl); }
+    catch (e){ toast(e && e.message ? e.message : "署名できませんでした"); return null; }
+  }
   const r = await pool.publish(ev);
   const ok = Object.values(r).filter(v => v === "ok").length;
   if (!quiet || !ok) toast(ok ? `${ok}つのリレーに届きました` : "リレーから返事がありません");
