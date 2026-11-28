@@ -126,6 +126,28 @@ ol.rank li{background:linear-gradient(180deg,var(--hinoki),var(--hinoki2));borde
 footer{border-top:0;background:var(--card);border:2px solid var(--sumi);border-radius:3px;padding:12px 14px;color:var(--sub)}
 .tab{background:var(--card)}
 .share .btn,.hero .btn,footer .btn{background:var(--card)}
+.odai-imgs{margin:2px 0 8px}.odai-img{display:block;max-width:100%;max-height:340px;border-radius:3px;border:2px solid var(--sumi);background:#fff}
+.topic .odai-img{max-height:200px}
+.yose-imgs{margin:0 0 .4em}.yose-img{display:block;max-height:34vh;max-width:100%;border:3px solid #1d120a;border-radius:2px;margin:0 auto}
+.yose-hero .yose-img{max-height:38vh}
+.yose-wrap.is-photo{grid-template-rows:1fr auto auto}
+.yose-photo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.5vw;align-items:stretch}
+.yose-pic{background:#f7efdc;border:3px solid #1d120a;border-radius:3px;padding:1vw;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:.8vw;justify-content:center}
+.yose-pic .yose-img{max-height:56vh;width:100%;object-fit:contain;background:#fff}
+.yose-pic-cap{font-size:clamp(16px,2vw,36px)}
+.yose-side{display:grid;grid-template-rows:auto 1fr;gap:2vw}
+.yose-side .yose-qr{justify-self:end;background:#f7efdc;border:3px solid #1d120a;padding:.6vw;border-radius:3px}
+.yose-side .yose-hero{margin:1vw 0}
+.yose-side .yose-ans{font-size:clamp(24px,3.6vw,72px)}
+@media (max-width:640px){.yose-photo{grid-template-columns:1fr}}
+@media (max-width:480px){.logo b{font-size:18px;letter-spacing:.04em}.seal{font-size:12px}}
+.gaku-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gaku{display:block;text-decoration:none;color:#1d1a16;background:linear-gradient(135deg,#7a4b26,#3c2410);padding:10px;border-radius:3px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.gaku-in{background:#fbf8f0;padding:12px;border:1px solid #2a1a0c;box-shadow:inset 0 0 0 4px #efe6d2;height:100%;display:flex;flex-direction:column;gap:8px}
+.gaku-img{display:block;width:100%;max-height:220px;object-fit:contain;background:#fff;border:1px solid #cdb88f}
+.gaku-odai,.gaku-sub{font-size:13px;color:#6b5a48}
+.gaku-ans{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-size:22px;line-height:1.45;white-space:pre-wrap;word-break:break-word;flex:1}
+.gaku-meta{font-size:13px;color:#6b5a48}
 
 /* 寄席モードも道場に：板壁に掛け札、半紙に墨字、名札掛け */
 body.yose{background-color:#4a2e18;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 3px,transparent 3px 140px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 13px),linear-gradient(180deg,#5b3a1f,#3a2412);background-size:auto;color:#1d1a16}
@@ -153,6 +175,7 @@ body.yose .muted{color:#6b5a48}body.yose .zap{color:#9a6a00}
   <header class="top">
     <a class="logo" href="#/"><span class="seal">道場</span><b>Nostr大喜利</b></a>
     <span class="spacer"></span>
+    <a class="btn" href="#/dendo" style="text-decoration:none">殿堂</a>
     <button class="btn" id="loginBtn">ログイン</button>
   </header>
   <main id="app"></main>
@@ -468,7 +491,7 @@ function openLogin(){
     if (remote && !remote.s.user){ remote.close(); }
     const sk = bytes2hex([...crypto.getRandomValues(new Uint8Array(32))]), secret = Math.random().toString(36).slice(2, 10);
     remote = new RemoteSigner({ sk, remote: null, user: null, relays: NC_RELAYS, secret });
-    const perms = "sign_event:0,sign_event:1,sign_event:7,sign_event:9734,get_public_key";
+    const perms = "sign_event:0,sign_event:1,sign_event:7,sign_event:9734,sign_event:27235,get_public_key";
     const uri = `nostrconnect://${remote.pk}?${NC_RELAYS.map(r => "relay=" + encodeURIComponent(r)).join("&")}&secret=${secret}&perms=${encodeURIComponent(perms)}&name=${encodeURIComponent("Nostr大喜利")}${location.protocol === "https:" ? "&url=" + encodeURIComponent(location.origin) : ""}`;
     const box = m.querySelector("#ncBox"); box.hidden = false;
     box.innerHTML = `<a class="btn big red" href="${esc(uri)}" style="text-decoration:none;text-align:center;display:block;margin-top:8px">Amberを開く</a>
@@ -615,7 +638,41 @@ function replyTarget(ev){
 }
 const isZabuton = ev => ev.kind === 7 && ev.content !== "-";
 const zabutonTarget = ev => { const es = ev.tags.filter(t => t[0] === "e"); return es.length ? es[es.length - 1][1] : null; };
-const cleanText = s => String(s || "").replace(/\n*#大喜利\s*$/u, "").replace(/\n*（Nostr大喜利[^）]*）\s*$/u, "").trim();
+const cleanText = s => String(s || "").replace(/\n*（Nostr大喜利[^）]*）\s*$/u, "").replace(/\n*#大喜利\s*$/u, "").trim();
+// 画像のURLと文字を分ける（写真で一言）
+const IMG_RE = /https?:\/\/[^\s<]+\.(?:png|jpe?g|gif|webp)(?:\?[^\s<]*)?/gi;
+function splitImg(content){ const t = cleanText(content); const imgs = (t.match(IMG_RE) || []).map(u => safeUrl(u)).filter(Boolean); return { text: t.replace(IMG_RE, "").replace(/\n{3,}/g, "\n\n").trim(), imgs }; }
+function imgTags(imgs, cls){ return imgs.map(u => `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join(""); }
+function topicHtml(content, cls){ const { text, imgs } = splitImg(content); return `${imgs.length ? `<div class="odai-imgs">${imgTags(imgs, "odai-img")}</div>` : ""}${text ? `<div class="${cls}">${esc(text)}</div>` : ""}`; }
+// 画像を nostr.build に上げる（NIP-96、認可はNIP-98の署名。秘密鍵はここでも使わない）
+const UPLOAD_URL = "https://nostr.build/api/v2/nip96/upload";
+async function uploadImage(file){
+  if (!/^image\//.test(file.type)) throw new Error("画像を選んでください");
+  if (file.size > 15 * 1024 * 1024) throw new Error("画像が大きすぎます（15MBまで）");
+  const buf = await file.arrayBuffer();
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const auth = await signAny({ kind: 27235, content: "", tags: [["u", UPLOAD_URL], ["method", "POST"], ["payload", hash]] });
+  const fd = new FormData(); fd.append("file", file);
+  const r = await fetch(UPLOAD_URL, { method: "POST", headers: { Authorization: "Nostr " + btoa(unescape(encodeURIComponent(JSON.stringify(auth)))) }, body: fd });
+  const j = await r.json().catch(() => ({}));
+  const url = j && j.nip94_event && (j.nip94_event.tags || []).find(t => t[0] === "url");
+  if (!url) throw new Error(j && j.message ? "上げられませんでした：" + j.message : "上げられませんでした");
+  return url[1];
+}
+// 投稿欄に「画像」ボタンをつける
+function attachImageButton(btnSel, areaSel){
+  const btn = $(btnSel); if (!btn) return;
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true; btn.after(inp);
+  btn.onclick = () => inp.click();
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "上げています…";
+    if (me && remote && remote.s.user === me) toast("署名アプリで許可してください");
+    try { const u = await uploadImage(f); const a = $(areaSel); a.value = (a.value.trim() ? a.value.trim() + "\n" : "") + u; a.dispatchEvent(new Event("input")); toast("画像を添えました"); }
+    catch (e){ toast(e && e.message ? e.message : "上げられませんでした"); }
+    btn.disabled = false; btn.textContent = label;
+  };
+}
 const given = () => new Set(store.get("oogiri.given", []));
 function markGiven(id){ const g = given(); g.add(id); store.set("oogiri.given", [...g].slice(-2000)); }
 
@@ -644,10 +701,10 @@ async function viewHome(){
     <div class="hero"><p><b>お題</b>に、みんなが<b>回答</b>し、面白かったら<b>座布団</b>を出す。お題は #大喜利 の投稿、回答はその返信、座布団はリアクションなので、いつものNostrクライアントからも答えられます。秘密鍵は要りません。</p>
       <div class="row"><span class="muted">あなたの芸名：<b id="stageName" data-pk="${myPk()}" data-role="name">${esc(displayName(myPk()))}</b></span>${me ? "" : `<button class="btn" onclick="openStageName()">芸名をつける</button>`}</div></div>
     <h2>お題を出す</h2>
-    <div class="compose"><textarea id="odai" maxlength="200" placeholder="たとえば　こんなNostrクライアントは嫌だ。どんなの？"></textarea><div class="row"><span class="muted">#大喜利 をつけて投稿します</span><span class="spacer"></span><button class="btn red" id="odaiBtn">出題</button></div></div>
-    <h2>番付</h2><div id="banzuke" class="muted">集計中…</div>
+    <div class="compose"><textarea id="odai" maxlength="200" placeholder="たとえば　こんなNostrクライアントは嫌だ。どんなの？"></textarea><div class="row"><button class="btn" id="odaiImg" type="button">📷 画像</button><span class="muted">写真で一言もできます</span><span class="spacer"></span><button class="btn red" id="odaiBtn">出題</button></div></div>
+    <h2>番付</h2><div id="banzuke" class="muted">集計中…</div><p style="margin:8px 0 0"><a class="btn" href="#/dendo" style="text-decoration:none">殿堂を見る（座布団${DENDO_MIN}枚以上の名作）</a></p>
     <h2>お題</h2><div id="topics"><div class="loading">寄席を開けています<span class="dots"></span></div></div>`;
-  paintLogin();
+  paintLogin(); attachImageButton("#odaiImg", "#odai");
   $("#odaiBtn").onclick = async () => {
     const t = $("#odai").value.trim(); if (!t) return; $("#odaiBtn").disabled = true;
     const tail = location.protocol === "https:" ? `\n\n（Nostr大喜利で回答：${pageUrl("")}）` : "";
@@ -668,7 +725,7 @@ async function viewHome(){
   $("#topics").innerHTML = tops.sort((a, b) => b.created_at - a.created_at).map(t => {
     const list = [...(T.answers[t.id] || new Map()).values()].sort((a, b) => zabOf(b.id) - zabOf(a.id) || a.created_at - b.created_at);
     const best = list[0];
-    return `<a class="topic" href="#/t/${t.id}"><div class="odai">${esc(cleanText(t.content))}</div>
+    return `<a class="topic" href="#/t/${t.id}">${topicHtml(t.content, "odai")}
       <div class="muted">出題 <span data-pk="${t.pubkey}" data-role="name">${esc(displayName(t.pubkey))}</span>・${ago(t.created_at)}・回答${list.length}</div>
       ${best && (zabOf(best.id) || zapOf(best.id)) ? `<div class="best">${zabStack(zabOf(best.id))}${zapOf(best.id) ? `<span class="zap">⚡${zapTxt(zapOf(best.id))}</span>` : ""}<span>${esc(cleanText(best.content)).slice(0, 80)}</span></div>` : ""}</a>`;
   }).join("");
@@ -711,12 +768,12 @@ async function viewTopic(id, yose){
   if (!yose){
     $("#app").innerHTML = `<article class="page">
       <div class="muted">お題　<span data-pk="${topic.pubkey}" data-role="name">${esc(displayName(topic.pubkey))}</span>・${ago(topic.created_at)}</div>
-      <div class="odai big">${esc(cleanText(topic.content))}</div>
-      <div class="compose"><textarea id="kotae" maxlength="280" placeholder="回答をどうぞ"></textarea><div class="row"><span class="muted">芸名：<b id="stageName" data-pk="${myPk()}" data-role="name">${esc(displayName(myPk()))}</b>${me ? "" : ` <button class="linkish" onclick="openStageName()">変える</button>`}</span><span class="spacer"></span><button class="btn red" id="kotaeBtn">答える</button></div></div>
+      ${topicHtml(topic.content, "odai big")}
+      <div class="compose"><textarea id="kotae" maxlength="280" placeholder="回答をどうぞ"></textarea><div class="row"><span class="muted">芸名：<b id="stageName" data-pk="${myPk()}" data-role="name">${esc(displayName(myPk()))}</b>${me ? "" : ` <button class="linkish" onclick="openStageName()">変える</button>`}</span><button class="linkish" id="kotaeImg" type="button">📷 画像</button><span class="spacer"></span><button class="btn red" id="kotaeBtn">答える</button></div></div>
       <div class="row"><b id="acount"></b><span class="spacer"></span><button class="tab on" data-s="zab">座布団順</button><button class="tab" data-s="zap">⚡順</button><button class="tab" data-s="new">新着</button></div>
       <div id="answers"><div class="loading">回答を集めています<span class="dots"></span></div></div></article>
       <div class="share"><a class="btn" href="#/t/${id}/yose" style="text-decoration:none">寄席モード（会場の画面に映す）</a><button class="btn" onclick="openTopicQr('${id}')">このお題のQR</button><a class="btn" href="#/" style="text-decoration:none">もどる</a></div>`;
-    paintLogin(); document.querySelectorAll("#app [data-pk]").forEach(paintPerson);
+    paintLogin(); attachImageButton("#kotaeImg", "#kotae"); document.querySelectorAll("#app [data-pk]").forEach(paintPerson);
     document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sort = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x === b)); render(); });
     $("#kotaeBtn").onclick = async () => {
       const t = $("#kotae").value.trim(); if (!t) return; $("#kotaeBtn").disabled = true;
@@ -745,10 +802,10 @@ function renderYose(topic, list, fresh){
   const top = list.slice().sort((a, b) => zabOf(b.id) - zabOf(a.id) || a.created_at - b.created_at).slice(0, 3);
   const latest = list.slice().sort((a, b) => b.created_at - a.created_at);
   const hero = latest.find(a => a.id === fresh) || latest[0];
-  const u = pageUrl("#/t/" + topic.id);
-  $("#app").innerHTML = `<div class="yose-wrap">
-    <div class="yose-top"><div class="yose-odai"><span class="lbl">お題</span>${esc(cleanText(topic.content))}</div><div class="yose-qr">${qrSvg(u)}<span>読んで答える</span></div></div>
-    <div class="yose-hero">${hero ? `<div class="yose-ans${hero.id === fresh ? " pop" : ""}">${esc(cleanText(hero.content))}</div><div class="yose-who"><span data-pk="${hero.pubkey}" data-role="name">${esc(displayName(hero.pubkey))}</span>　${zabStack(zabOf(hero.id), true)}<b>${zabOf(hero.id)}</b>${zapOf(hero.id) ? `<b class="zap">⚡${zapTxt(zapOf(hero.id))}</b>` : ""}</div>` : `<div class="yose-ans wait">回答を待っています</div>`}</div>
+  const u = pageUrl("#/t/" + topic.id); const photo = splitImg(topic.content);
+  $("#app").innerHTML = `<div class="yose-wrap${photo.imgs.length ? " is-photo" : ""}">
+    ${photo.imgs.length ? `<div class="yose-photo"><div class="yose-pic">${imgTags(photo.imgs.slice(0, 1), "yose-img")}<div class="yose-pic-cap"><span class="lbl">お題</span>${esc(photo.text)}</div></div><div class="yose-side"><div class="yose-qr">${qrSvg(u)}<span>読んで答える</span></div>` : `<div class="yose-top"><div class="yose-odai"><span class="lbl">お題</span>${esc(photo.text)}</div><div class="yose-qr">${qrSvg(u)}<span>読んで答える</span></div></div>`}
+    <div class="yose-hero">${hero ? `<div class="yose-ans${hero.id === fresh ? " pop" : ""}">${(() => { const o = splitImg(hero.content); return (o.imgs.length ? `<div class="yose-imgs">${imgTags(o.imgs, "yose-img")}</div>` : "") + esc(o.text); })()}</div><div class="yose-who"><span data-pk="${hero.pubkey}" data-role="name">${esc(displayName(hero.pubkey))}</span>　${zabStack(zabOf(hero.id), true)}<b>${zabOf(hero.id)}</b>${zapOf(hero.id) ? `<b class="zap">⚡${zapTxt(zapOf(hero.id))}</b>` : ""}</div>` : `<div class="yose-ans wait">回答を待っています</div>`}</div>${photo.imgs.length ? `</div></div>` : ""}
     <div class="yose-cols"><div><div class="lbl">座布団</div>${top.map((a, i) => `<div class="yose-row"><b class="pos">${i + 1}</b><span class="t">${esc(cleanText(a.content))}</span><span class="n">${zabStack(zabOf(a.id))}${zabOf(a.id)}${zapOf(a.id) ? ` <span class="zap">⚡${zapTxt(zapOf(a.id))}</span>` : ""}</span></div>`).join("") || `<p class="muted">まだ</p>`}</div>
       <div><div class="lbl">新着</div>${latest.slice(0, 5).map(a => `<div class="yose-row"><span class="t">${esc(cleanText(a.content))}</span><span class="n muted" data-pk="${a.pubkey}" data-role="name">${esc(displayName(a.pubkey))}</span></div>`).join("") || `<p class="muted">まだ</p>`}</div></div>
     <div class="yose-foot"><span>回答${list.length}</span><span class="spacer"></span><a href="#/t/${topic.id}">寄席モードを出る</a></div></div>`;
@@ -769,10 +826,40 @@ function openAuthorQr(){ const n = npub(authorPk); modal(`<h3>作った人</h3>$
 
 /* ========== 道すじ ========== */
 function go(n){ location.hash = "#/"; }
+
+/* ========== 殿堂 ========== */
+const DENDO_MIN = 3; // 座布団3枚で殿堂入り
+async function viewDendo(){
+  stopLive(); document.body.classList.remove("yose");
+  $("#app").innerHTML = `<h2>殿堂</h2><p class="muted" style="margin:0 0 10px">座布団${DENDO_MIN}枚以上の回答が、ここに額装されます。この30日のお題から集めています。</p><div id="dendo"><div class="loading">額を掛けています<span class="dots"></span></div></div>`;
+  const since = Math.floor(Date.now() / 1000) - 86400 * 30;
+  const tops = (await pool.fetch([{ kinds: [1], "#t": [TAG, "nostroogiri"], since, limit: 200 }], 6000)).filter(isTopic);
+  tops.forEach(e => T.topics[e.id] = e);
+  const ids = tops.map(e => e.id);
+  if (ids.length){
+    (await pool.fetch([{ kinds: [1], "#e": ids, limit: 3000 }], 6000)).forEach(addAnswer);
+    const aids = ids.flatMap(t => [...(T.answers[t] || new Map()).keys()]);
+    if (aids.length) (await pool.fetch([{ kinds: [7, 9735], "#e": aids.slice(0, 2000), limit: 8000 }], 6000)).forEach(ev => { addZab(ev, answerOwner); addZap(ev); });
+  }
+  if (!$("#dendo")) return;
+  const all = ids.flatMap(t => [...(T.answers[t] || new Map()).values()].map(a => ({ a, t: T.topics[t] })));
+  all.sort((x, y) => zabOf(y.a.id) - zabOf(x.a.id) || zapOf(y.a.id) - zapOf(x.a.id) || x.a.created_at - y.a.created_at);
+  let list = all.filter(x => zabOf(x.a.id) >= DENDO_MIN), note = "";
+  if (!list.length){ list = all.filter(x => zabOf(x.a.id) > 0).slice(0, 10); note = list.length ? `<p class="muted">まだ殿堂入りはありません。いま座布団の多い回答（殿堂候補）を並べています。</p>` : ""; }
+  requestProfiles([...new Set(list.map(x => x.a.pubkey))]);
+  $("#dendo").innerHTML = note + (list.length ? `<div class="gaku-list">${list.slice(0, 60).map(({ a, t }, i) => { const o = splitImg(t.content); const ao = splitImg(a.content); return `<a class="gaku" href="#/t/${t.id}">
+      <div class="gaku-in">${o.imgs.length ? imgTags(o.imgs.slice(0, 1), "gaku-img") : `<div class="gaku-odai">${esc(o.text)}</div>`}
+      ${o.imgs.length && o.text ? `<div class="gaku-sub">${esc(o.text)}</div>` : ""}
+      ${ao.imgs.length ? imgTags(ao.imgs.slice(0, 1), "gaku-img") : ""}<div class="gaku-ans">${esc(ao.text)}</div>
+      <div class="row gaku-meta"><span data-pk="${a.pubkey}" data-role="name">${esc(displayName(a.pubkey))}</span><span class="spacer"></span>${zabStack(zabOf(a.id))}<span class="zn">${zabOf(a.id)}</span>${zapOf(a.id) ? `<span class="zap">⚡${zapTxt(zapOf(a.id))}</span>` : ""}</div></div></a>`; }).join("")}</div>`
+    : `<p class="muted">まだ座布団をもらった回答がありません。お題に答えて、座布団を出し合いましょう。</p>`);
+  document.querySelectorAll("#dendo [data-pk]").forEach(paintPerson);
+}
+
 function route(){
   paintLogin(); window.scrollTo(0, 0);
   const h = location.hash; const m = h.match(/^#\/t\/([0-9a-f]{64})(\/yose)?$/);
-  if (m) viewTopic(m[1], !!m[2]); else viewHome();
+  if (m) viewTopic(m[1], !!m[2]); else if (h === "#/dendo") viewDendo(); else viewHome();
 }
 window.addEventListener("hashchange", route);
 requestProfiles([myPk(), ...(authorPk ? [authorPk] : [])]);
