@@ -127,6 +127,25 @@ footer{border-top:0;background:var(--card);border:2px solid var(--sumi);border-r
 .tab{background:var(--card)}
 .share .btn,.hero .btn,footer .btn{background:var(--card)}
 
+/* 寄席モードも道場に：板壁に掛け札、半紙に墨字、名札掛け */
+body.yose{background-color:#4a2e18;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 3px,transparent 3px 140px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 13px),linear-gradient(180deg,#5b3a1f,#3a2412);background-size:auto;color:#1d1a16}
+.yose-wrap{font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif}
+.yose-top{background:#f7efdc;border:3px solid #1d120a;border-radius:3px;padding:1.2vw 1.6vw;box-shadow:0 6px 0 rgba(0,0,0,.35);border-bottom:3px solid #1d120a}
+.yose-odai{font-weight:400;color:#1d1a16}
+.yose .lbl{background:#b3261e;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #b3261e;border-radius:2px;font-family:"Yuji Syuku",serif;font-weight:400}
+.yose-qr{color:#1d1a16}
+.yose-hero{background:#fbf8f0;background-image:radial-gradient(ellipse at 30% 20%,rgba(0,0,0,.03),transparent 60%);border-radius:2px;box-shadow:0 10px 0 rgba(0,0,0,.35),inset 0 0 0 1px #e6dcc6;padding:2vw 3vw;margin:0 4vw;position:relative}
+.yose-hero::before,.yose-hero::after{content:"";position:absolute;left:-1.2vw;right:-1.2vw;height:1.2vw;background:linear-gradient(180deg,#2a1a0c,#120a04);border-radius:.6vw}
+.yose-hero::before{top:-1vw}.yose-hero::after{bottom:-1vw}
+.yose-ans{font-weight:400;color:#111}
+.yose-who{color:#5a4a3a}
+.yose-cols>div{background:linear-gradient(180deg,#2e1c0d,#1d120a);border:3px solid #120a04;border-radius:3px;padding:1vw}
+.yose-cols .lbl{margin:0 0 .6em}
+.yose-row{background:linear-gradient(180deg,#f3e3c3,#e3cc9f);border:1px solid #120a04;border-radius:2px;margin:.35em 0;padding:.3em .6em;color:#1d1a16;border-bottom:1px solid #120a04}
+.yose-row .pos{background:#b3261e;color:#fff;border-color:#b3261e}
+body.yose .muted{color:#6b5a48}body.yose .zap{color:#9a6a00}
+.yose-foot{color:#f3e3c3}.yose-foot a{color:#f4d35e}
+
 </style>
 </head>
 <body>
