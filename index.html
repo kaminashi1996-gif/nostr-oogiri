@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nostr大喜利</title>
+<meta name="description" content="お題に答えて、面白い回答には座布団とZap。いつものNostrクライアントからも答えられる大喜利クライアント。秘密鍵は要らない。">
+<meta name="theme-color" content="#f4ecdb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%236b3fa0'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='serif'>喜</text></svg>">
+<style>
+:root{--paper:#f4ecdb;--card:#fffaf0;--ink:#2a2018;--sub:#75685a;--line:#ddcfb5;--red:#a8261c;--red-ink:#fff7f0;--accent:#2f5d50;--zab:#6b3fa0;--gold:#c99400;--shadow:0 1px 0 #ddcfb5,0 6px 18px rgba(60,40,20,.08)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1c1915;--card:#26211c;--ink:#f0e6d4;--sub:#ab9f90;--line:#3d362e;--red:#e0564c;--red-ink:#1c1915;--accent:#7fb8a6;--zab:#a98be0;--gold:#e8b931;--shadow:0 1px 0 #3d362e}}
+:root[data-theme="dark"]{--paper:#1c1915;--card:#26211c;--ink:#f0e6d4;--sub:#ab9f90;--line:#3d362e;--red:#e0564c;--red-ink:#1c1915;--accent:#7fb8a6;--zab:#a98be0;--gold:#e8b931;--shadow:0 1px 0 #3d362e}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;line-height:1.7;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:2px solid var(--ink);margin-bottom:16px;position:sticky;top:0;background:var(--paper);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:34px;height:34px;border-radius:7px;background:var(--zab);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:700}
+.logo b{font-size:19px;letter-spacing:.08em}.spacer{flex:1}
+.btn{border:1.5px solid var(--ink);background:transparent;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:14px;white-space:nowrap}
+.btn.big{font-size:16px;padding:10px 14px;width:100%;white-space:normal}
+.btn.primary{background:var(--ink);color:var(--paper)}.btn.red{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.btn:disabled{opacity:.5;cursor:default}.btn.on{background:var(--ink);color:var(--paper)}
+.linkish{border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.muted{color:var(--sub);font-size:13px}
+h2{font-size:16px;letter-spacing:.1em;border-left:6px solid var(--zab);padding-left:8px;margin:26px 0 10px}
+.tab{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:2px 12px;font-size:13px;cursor:pointer}
+.tab.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px 14px;display:grid;gap:8px}.hero p{margin:0;font-size:14px}
+.compose{background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:10px;margin:10px 0}
+.compose textarea{width:100%;min-height:70px;border:0;background:transparent;resize:vertical;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;font-size:16px;outline:none}
+.topic{display:block;background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:12px 14px;margin:10px 0;color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 var(--line)}
+.odai{font-size:19px;font-weight:700;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.odai.big{font-size:24px;margin:6px 0 10px}
+.best{display:flex;gap:8px;align-items:flex-end;margin-top:6px;font-family:system-ui,sans-serif;font-size:14px}
+.page{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:16px;box-shadow:6px 6px 0 var(--line)}
+.ans{border-top:1px dashed var(--line);padding:12px 0 8px}
+.ans.new{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:color-mix(in srgb,var(--gold) 35%,transparent)}100%{background:transparent}}
+.ans-text{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin-bottom:6px}
+.ans-text img{max-width:100%;max-height:260px;border-radius:6px;display:block}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line);display:block;border:0;padding:0;overflow:hidden}
+.av-s{width:22px;height:22px;border-radius:50%;overflow:hidden;display:inline-block;background:var(--line)}.av-s img,.av-s .av{width:22px;height:22px}
+.zstack{position:relative;display:inline-block;width:26px;height:34px;vertical-align:bottom}
+.zstack i{position:absolute;left:0;width:26px;height:9px;border-radius:3px;background:var(--zab);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.zstack.big{width:56px;height:96px}.zstack.big i{width:56px;height:14px;border-radius:5px}
+.zn{font-family:ui-monospace,Menlo,monospace;font-size:14px;min-width:1.5em}
+.zap{color:var(--gold);font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700}
+.acts{margin-top:4px}.acts .zbtn{margin-left:auto}
+.zbtn{border-color:var(--zab);color:var(--zab)}.zapb{padding:6px 10px}
+ol.rank{list-style:none;padding:0;margin:0}ol.rank li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px}
+.pos{font-size:12px;border:1.5px solid var(--red);color:var(--red);border-radius:3px;padding:0 6px;min-width:3em;text-align:center}
+.share{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.loading{padding:40px 0;text-align:center;color:var(--sub)}.loading .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"・"}50%{content:"・・"}75%{content:"・・・"}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:14px;z-index:50;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(20,15,10,.55);z-index:30;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:6px;width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:16px;position:relative}
+.sheet h3{margin:0 0 10px;font-size:18px;padding-right:28px}.sheet .x{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:22px;cursor:pointer;padding:6px}
+.sheet input[type=text],.sheet input[type=number]{width:100%;border:1.5px solid var(--ink);background:var(--paper);border-radius:6px;padding:8px;font-size:16px}
+.qr{background:#fff;border-radius:6px;padding:10px;width:min(260px,100%);margin:8px auto}.qr svg{display:block;width:100%;height:auto}
+.amts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.amts button.on{background:var(--ink);color:var(--paper)}
+.big-ok{font-size:22px;text-align:center;color:var(--red);font-weight:700;margin:12px 0}
+.wrapword{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.zapbtn{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--sub);padding:0 4px}
+footer .author{margin-bottom:8px;font-size:13px;color:var(--ink)}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--sub)}
+/* 寄席モード：会場のモニター向け */
+body.yose{background:#1a0f0b;color:#fbefdc}
+body.yose header.top,body.yose footer{display:none}
+body.yose .wrap{max-width:none;padding:2vw}
+.yose-wrap{min-height:96vh;display:grid;grid-template-rows:auto 1fr auto auto;gap:2vw;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.yose-top{display:grid;grid-template-columns:1fr auto;gap:2vw;align-items:center;border-bottom:4px solid #c99400;padding-bottom:1.5vw}
+.yose-odai{font-size:clamp(22px,3.6vw,64px);font-weight:800;line-height:1.35;white-space:pre-wrap}
+.lbl{display:inline-block;background:#a8261c;color:#fff;font-size:.45em;padding:.1em .6em;border-radius:4px;margin-right:.6em;vertical-align:middle;font-weight:700}
+.yose-qr{text-align:center;font-size:clamp(12px,1.2vw,20px)}.yose-qr .qr{width:clamp(110px,12vw,220px);margin:0 auto 4px}
+.yose-hero{display:grid;place-items:center;text-align:center;align-content:center;gap:1vw}
+.yose-ans{font-size:clamp(28px,5.5vw,110px);font-weight:900;line-height:1.3;white-space:pre-wrap;word-break:break-word;max-width:90vw}
+.yose-ans.wait{opacity:.5;font-size:clamp(20px,3vw,48px)}
+.yose-ans.pop{animation:ypop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ypop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.yose-who{font-size:clamp(16px,2vw,36px);display:flex;align-items:flex-end;gap:.6em}
+.yose-cols{display:grid;grid-template-columns:1fr 1fr;gap:3vw;font-size:clamp(13px,1.5vw,26px)}
+.yose-cols .lbl{font-size:.8em;margin-bottom:.4em}
+.yose-row{display:flex;gap:.6em;align-items:flex-end;padding:.3em 0;border-bottom:1px solid #4a3326}
+.yose-row .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yose-row .pos{border-color:#c99400;color:#f4d35e;min-width:1.6em}
+.yose-foot{display:flex;font-size:14px;opacity:.7}.yose-foot a{color:#f4d35e}
+body.yose .muted{color:#b9a58e}body.yose .zap{color:#f4d35e}
+@media (prefers-reduced-motion: reduce){.yose-ans.pop,.ans.new{animation:none}}
+@media (max-width:640px){.yose-cols{grid-template-columns:1fr}.yose-top{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#/"><span class="seal">喜</span><b>Nostr大喜利</b></a>
+    <span class="spacer"></span>
+    <button class="btn" id="loginBtn">ログイン</button>
+  </header>
+  <main id="app"></main>
+  <footer>
+    <div class="row author" id="author"></div>
+    <div>Nostr大喜利 ・ AIとのバイブコーディングで作りました</div>
+    <div>お題は #大喜利 の投稿、回答はその返信、座布団はリアクション（kind 7）、Zapは回答への投げ銭（NIP-57）。秘密鍵は要りません。ログインしなければ、この端末だけの名無しの鍵で投稿します。</div>
+    <details><summary>リレー</summary><div id="relayInfo" class="muted"></div></details>
+  </footer>
+</div>
+<script src="vendor.js"></script>
+<script>
+"use strict";
+const qs = new URLSearchParams(location.search);
+const RELAYS = (qs.get("relays") || "wss://yabu.me,wss://r.kojira.io,wss://relay-jp.nostr.wirednet.jp,wss://nos.lol,wss://relay.damus.io")
+  .split(",").map(s => s.trim()).filter(Boolean);
+
+
+/* ========== 小道具 ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => { try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch { return ""; } };
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function toast(msg){ const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function ago(ts){ const s = Math.floor(Date.now()/1000) - ts; if (s < 60) return "たった今"; if (s < 3600) return Math.floor(s/60) + "分前"; if (s < 86400) return Math.floor(s/3600) + "時間前"; return Math.floor(s/86400) + "日前"; }
+function fmtDate(ts){ const d = new Date(ts*1000); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
+function hashNum(hex, mod){ let h = 0; for (const c of hex) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % mod; }
+
+/* ========== bech32 (NIP-19) ========== */
+const B32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+function polymod(v){ const G=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3]; let c=1; for (const x of v){ const b=c>>25; c=((c&0x1ffffff)<<5)^x; for (let i=0;i<5;i++) if ((b>>i)&1) c^=G[i]; } return c; }
+const hrpExp = h => [...[...h].map(c=>c.charCodeAt(0)>>5), 0, ...[...h].map(c=>c.charCodeAt(0)&31)];
+function convert(data, from, to, pad){ let acc=0,bits=0; const out=[], max=(1<<to)-1; for (const v of data){ acc=(acc<<from)|v; bits+=from; while (bits>=to){ bits-=to; out.push((acc>>bits)&max); } } if (pad){ if (bits) out.push((acc<<(to-bits))&max); } else if (bits>=from || ((acc<<(to-bits))&max)) throw new Error("bad padding"); return out; }
+function bechDecode(str){
+  str = str.toLowerCase(); const p = str.lastIndexOf("1"); if (p < 1) throw new Error("bech32");
+  const hrp = str.slice(0,p), data = [...str.slice(p+1)].map(c => { const i = B32.indexOf(c); if (i < 0) throw new Error("bech32"); return i; });
+  if (polymod([...hrpExp(hrp), ...data]) !== 1) throw new Error("checksum");
+  return { hrp, bytes: convert(data.slice(0,-6), 5, 8, false) };
+}
+function bechEncode(hrp, bytes){
+  const data = convert(bytes, 8, 5, true); const pm = polymod([...hrpExp(hrp), ...data, 0,0,0,0,0,0]) ^ 1;
+  const ck = []; for (let i=0;i<6;i++) ck.push((pm >> 5*(5-i)) & 31);
+  return hrp + "1" + [...data, ...ck].map(i => B32[i]).join("");
+}
+const hex2bytes = h => h.match(/../g).map(b => parseInt(b,16));
+const bytes2hex = b => b.map(x => x.toString(16).padStart(2,"0")).join("");
+const npub = hex => bechEncode("npub", hex2bytes(hex));
+function parseNip19(s){
+  const { hrp, bytes } = bechDecode(s);
+  if (hrp === "npub" || hrp === "note") return { type: hrp, hex: bytes2hex(bytes) };
+  if (hrp === "nprofile" || hrp === "nevent"){
+    for (let i=0; i<bytes.length;){ const t = bytes[i], l = bytes[i+1]; const v = bytes.slice(i+2, i+2+l); if (t === 0) return { type: hrp, hex: bytes2hex(v) }; i += 2 + l; }
+  }
+  throw new Error("unsupported");
+}
+async function resolveUser(input){
+  input = input.trim().replace(/^nostr:/, "");
+  if (/^[0-9a-f]{64}$/i.test(input)) return input.toLowerCase();
+  if (/^(npub|nprofile)1/i.test(input)) return parseNip19(input).hex;
+  if (input.includes("@") || input.includes(".")){
+    let [name, dom] = input.includes("@") ? input.split("@") : ["_", input];
+    const r = await fetch(`https://${dom}/.well-known/nostr.json?name=${encodeURIComponent(name)}`);
+    const j = await r.json(); const pk = j.names && (j.names[name] || j.names[name.toLowerCase()]);
+    if (pk && /^[0-9a-f]{64}$/.test(pk)) return pk;
+  }
+  throw new Error("見つかりません");
+}
+
+/* ========== リレー ========== */
+class Pool {
+  constructor(urls){ this.urls = urls; this.socks = {}; this.subs = {}; this.okWait = {}; this.n = 0; urls.forEach(u => this.open(u)); }
+  open(url){
+    let ws; try { ws = new WebSocket(url); } catch { return; }
+    const s = { ws, url, ready: false, queue: [], state: "接続中" }; this.socks[url] = s;
+    ws.onopen = () => { s.ready = true; s.state = "接続"; s.queue.forEach(m => ws.send(m)); s.queue = []; showRelays(); };
+    ws.onclose = () => { s.ready = false; s.state = "切断"; showRelays(); for (const id in this.subs) this.subs[id].eose.add(url), this.subs[id].check(); };
+    ws.onerror = () => { s.state = "エラー"; showRelays(); };
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      const sub = this.subs[m[1]];
+      if (m[0] === "EVENT" && sub && m[2] && typeof m[2].id === "string") sub.onEvent(m[2], url);
+      else if (m[0] === "EOSE" && sub){ sub.eose.add(url); sub.check(); }
+      else if (m[0] === "OK" && this.okWait[m[1]]) this.okWait[m[1]](url, m[2], m[3]);
+    };
+  }
+  send(url, msg){ const s = this.socks[url]; if (!s) return; if (s.ready) s.ws.send(msg); else if (s.ws.readyState === 0) s.queue.push(msg); }
+  live(){ return this.urls.filter(u => this.socks[u] && this.socks[u].ws.readyState <= 1); }
+  sub(filters, { onEvent = () => {}, onEose = () => {}, timeout = 7000, keep = false } = {}){
+    const id = "z" + (++this.n); const seen = new Set(); let done = false;
+    const sub = { eose: new Set(),
+      onEvent: (ev, url) => { if (seen.has(ev.id)) return; seen.add(ev.id); onEvent(ev, url); },
+      check: () => { if (!done && this.live().every(u => sub.eose.has(u))) finish(); } };
+    const finish = () => { if (done) return; done = true; clearTimeout(t); onEose(); if (!keep) this.close(id); };
+    const t = setTimeout(finish, timeout);
+    this.subs[id] = sub;
+    const msg = JSON.stringify(["REQ", id, ...filters]);
+    this.urls.forEach(u => this.send(u, msg));
+    setTimeout(sub.check, 50);
+    return id;
+  }
+  close(id){ if (!this.subs[id]) return; delete this.subs[id]; const m = JSON.stringify(["CLOSE", id]); this.urls.forEach(u => this.send(u, m)); }
+  fetch(filters, timeout = 7000){ return new Promise(res => { const evs = []; this.sub(filters, { onEvent: e => evs.push(e), onEose: () => res(evs), timeout }); }); }
+  publish(ev){
+    return new Promise(res => {
+      const results = {}; const msg = JSON.stringify(["EVENT", ev]);
+      const live = this.live(); let done = false;
+      const fin = () => { if (done) return; done = true; delete this.okWait[ev.id]; res(results); };
+      this.okWait[ev.id] = (url, ok, why) => { results[url] = ok ? "ok" : (why || "ng"); if (Object.keys(results).length >= live.length) fin(); };
+      live.forEach(u => this.send(u, msg));
+      setTimeout(fin, 3500);
+    });
+  }
+}
+const pool = new Pool(RELAYS);
+function showRelays(){ const el = $("#relayInfo"); if (el) el.innerHTML = RELAYS.map(u => `${esc(u)}：${esc(pool.socks[u] ? pool.socks[u].state : "-")}`).join("<br>"); }
+
+/* ========== プロフィール ========== */
+const profiles = {}; const wantProf = new Set(); let profTimer = null;
+function prof(pk){ return profiles[pk] || null; }
+function displayName(pk){ const p = prof(pk); return (p && (p.display_name || p.name)) || npub(pk).slice(0, 12) + "…"; }
+function requestProfiles(pks){
+  pks.forEach(pk => { if (!profiles[pk]) wantProf.add(pk); });
+  clearTimeout(profTimer);
+  profTimer = setTimeout(() => {
+    const list = [...wantProf]; wantProf.clear(); if (!list.length) return;
+    pool.sub([{ kinds: [0], authors: list }], { onEvent: ev => setProfile(ev), timeout: 5000 });
+  }, 250);
+}
+function setProfile(ev){
+  const cur = profiles[ev.pubkey]; if (cur && cur._at >= ev.created_at) return;
+  let p; try { p = JSON.parse(ev.content); } catch { return; }
+  if (!p || typeof p !== "object") return;
+  p._at = ev.created_at; profiles[ev.pubkey] = p;
+  document.querySelectorAll(`[data-pk="${ev.pubkey}"]`).forEach(paintPerson);
+}
+function avatarHtml(pk, cls = "av"){
+  return `<button class="${cls}" data-pk="${pk}" data-role="av" aria-label="${esc(displayName(pk))}"></button>`;
+}
+function paintPerson(el){
+  const pk = el.dataset.pk, p = prof(pk);
+  if (el.dataset.role === "av"){
+    const u = p && safeUrl(p.picture);
+    el.innerHTML = u ? `<img class="av" src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : "";
+    el.style.background = u ? "" : `hsl(${hashNum(pk, 360)} 35% 60%)`;
+  } else if (el.dataset.role === "name") el.textContent = displayName(pk);
+}
+
+
+/* ========== 本文 ========== */
+function renderBody(text){
+  let h = esc(text);
+  h = h.replace(/https?:\/\/[^\s<]+/g, u => {
+    const clean = u.replace(/&amp;/g, "&"); const s = safeUrl(clean); if (!s) return u;
+    if (/\.(png|jpe?g|gif|webp)(\?|$)/i.test(clean)) return `<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+    return `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${u.length > 50 ? u.slice(0, 48) + "…" : u}</a>`;
+  });
+  h = h.replace(/nostr:(npub1[0-9a-z]+|nprofile1[0-9a-z]+)/g, (m, b) => {
+    try { const pk = parseNip19(b).hex; requestProfiles([pk]); return `<a href="#/p/${npub(pk)}">@<span data-pk="${pk}" data-role="name">${esc(displayName(pk))}</span></a>`; } catch { return m; }
+  });
+  return h;
+}
+function noteHtml(ev){
+  return `<article class="note"><div>${avatarHtml(ev.pubkey)}</div><div>
+    <div class="who"><button data-pk="${ev.pubkey}" data-role="name">${esc(displayName(ev.pubkey))}</button><span class="muted">${ago(ev.created_at)}</span></div>
+    <div class="body">${renderBody(ev.content)}</div></div></article>`;
+}
+
+/* ========== 署名：Nostr拡張か、この端末の使い捨ての鍵 ========== */
+let me = store.get("oogiri.me", null);
+async function sha256hex(str){ const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return bytes2hex([...new Uint8Array(h)]); }
+
+function devKey(){
+  let sk = store.get("oogiri.sk", null);
+  if (!sk || !/^[0-9a-f]{64}$/.test(sk)){ sk = bytes2hex([...crypto.getRandomValues(new Uint8Array(32))]); store.set("oogiri.sk", sk); }
+  return sk;
+}
+const devPk = () => bytes2hex([...ZK.schnorr.getPublicKey(new Uint8Array(hex2bytes(devKey())))]);
+const myPk = () => me || devPk();
+async function signLocal(tmpl){
+  const sk = new Uint8Array(hex2bytes(devKey()));
+  const ev = { pubkey: devPk(), created_at: Math.floor(Date.now() / 1000), kind: tmpl.kind, tags: tmpl.tags || [], content: tmpl.content || "" };
+  ev.id = await sha256hex(JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]));
+  ev.sig = bytes2hex([...ZK.schnorr.sign(ev.id, sk)]);
+  return ev;
+}
+async function publish(tmpl, { quiet = false } = {}){
+  let ev;
+  if (me && remote && remote.s.user === me) toast("署名アプリで許可してください");
+  try { ev = await signAny(tmpl); }
+  catch (e){ toast(e && e.message ? e.message : "署名できませんでした"); return null; }
+  const r = await pool.publish(ev);
+  const ok = Object.values(r).filter(v => v === "ok").length;
+  if (!quiet || !ok) toast(ok ? `${ok}つのリレーに届きました` : "リレーから返事がありません");
+  return ev;
+}
+function paintLogin(){
+  const b = $("#loginBtn"); if (!b) return;
+  b.textContent = me ? "ログイン中" : "ログイン";
+  const n = $("#stageName"); if (n){ n.dataset.pk = myPk(); n.dataset.role = "name"; paintPerson(n); }
+}
+$("#loginBtn").onclick = () => {
+  if (me){ if (confirm("ログアウトして、この端末の名無しの鍵にもどしますか？")){ me = null; store.set("oogiri.me", null); if (remote){ remote.close(); remote = null; } store.set("oogiri.nc", null); paintLogin(); route(); } return; }
+  openLogin();
+};
+// ログインしていない人は、使い捨ての鍵に芸名（kind 0）をつけられる
+function openStageName(){
+  if (me){ toast("ログイン中は、いつものNostrの名前で出ます"); return; }
+  const cur = (prof(devPk()) || {}).name || "";
+  const m = modal(`<h3>芸名をつける</h3><p class="muted" style="margin:0 0 8px">この端末だけの名無しの鍵に、名前をつけます。秘密鍵の入力は要りません。</p>
+    <form id="snForm"><input type="text" id="sn" maxlength="24" value="${esc(cur)}" placeholder="たとえば　歌舞伎町の一発屋"><div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn primary">決める</button></div></form>`);
+  m.querySelector("#snForm").onsubmit = async e => {
+    e.preventDefault(); const name = m.querySelector("#sn").value.trim().slice(0, 24); if (!name) return;
+    const ev = await publish({ kind: 0, content: JSON.stringify({ name, about: "Nostr大喜利の芸人" }) });
+    if (ev){ setProfile(ev); m.close(); paintLogin(); }
+  };
+}
+
+/* ========== NIP-46：Amberなどのリモート署名 ========== */
+// 秘密鍵はこのページに来ない。署名はAmber（スマホ）やnsec.appなどの署名アプリがやり、やりとりはリレー経由の暗号文（kind 24133）で行う
+const NC_RELAYS = [...new Set([...(qs.get("ncrelays") || "wss://relay.nsec.app").split(",").map(s => s.trim()).filter(Boolean), ...RELAYS.slice(0, 2)])];
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function nip04Encrypt(sk, pk, text){
+  const key = await crypto.subtle.importKey("raw", ZK.ecdhX(sk, pk), { name: "AES-CBC" }, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(16));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv }, key, new TextEncoder().encode(text)));
+  return `${b64(ct)}?iv=${b64(iv)}`;
+}
+async function nip04Decrypt(sk, pk, data){
+  const [ct, iv] = data.split("?iv=");
+  const key = await crypto.subtle.importKey("raw", ZK.ecdhX(sk, pk), { name: "AES-CBC" }, false, ["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-CBC", iv: unb64(iv) }, key, unb64(ct)));
+}
+async function signWithKey(skHex, tmpl){
+  const sk = new Uint8Array(hex2bytes(skHex));
+  const ev = { pubkey: bytes2hex([...ZK.schnorr.getPublicKey(sk)]), created_at: tmpl.created_at || Math.floor(Date.now() / 1000), kind: tmpl.kind, tags: tmpl.tags || [], content: tmpl.content || "" };
+  ev.id = await sha256hex(JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]));
+  ev.sig = bytes2hex([...ZK.schnorr.sign(ev.id, sk)]);
+  return ev;
+}
+class RemoteSigner {
+  // s = { sk: 手もとの使い捨ての鍵, remote: 署名アプリの公開鍵, user: 本人の公開鍵, relays, nip04 }
+  constructor(s){ this.s = s; this.pk = bytes2hex([...ZK.schnorr.getPublicKey(new Uint8Array(hex2bytes(s.sk)))]); this.wait = {}; this.socks = {}; this.onConnect = null; this.since = Math.floor(Date.now() / 1000) - 120; this.seen = new Set();
+    this.s.relays.forEach(u => this.open(u));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) this.s.relays.forEach(u => { const w = this.socks[u]; if (!w || w.readyState > 1) this.open(u); }); });
+  }
+  open(url){
+    let ws; try { ws = new WebSocket(url); } catch { return; } this.socks[url] = ws;
+    ws.onopen = () => ws.send(JSON.stringify(["REQ", "nc" + this.pk.slice(0, 8), { kinds: [24133], "#p": [this.pk], since: this.since }]));
+    ws.onclose = () => setTimeout(() => { if (this.socks[url] === ws && !document.hidden) this.open(url); }, 1500);
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m[0] === "EVENT" && m[2] && m[2].kind === 24133) this.onEvent(m[2]); };
+  }
+  async decrypt(from, content){
+    if (content.includes("?iv=")){ this.s.nip04 = true; return nip04Decrypt(this.s.sk, from, content); }
+    return ZK.nip44.decrypt(content, ZK.nip44.convKey(this.s.sk, from));
+  }
+  async onEvent(ev){
+    if (this.seen.has(ev.id)) return; this.seen.add(ev.id);
+    let msg; try { msg = JSON.parse(await this.decrypt(ev.pubkey, ev.content)); } catch { return; }
+    if (msg.result === "auth_url" && msg.error){ try { window.open(msg.error, "_blank"); } catch {} return; }
+    if (this.wait[msg.id]){ const w = this.wait[msg.id]; delete this.wait[msg.id]; msg.error ? w.no(new Error(msg.error)) : w.ok(msg.result); return; }
+    // nostrconnect:// から来た最初の返事（secretが合えば、その送り主が署名アプリ）
+    if (!this.s.remote && this.s.secret && (msg.result === this.s.secret || msg.result === "ack") && this.onConnect){ this.s.remote = ev.pubkey; this.onConnect(); }
+  }
+  async request(method, params, timeout = 90000){
+    const id = Math.random().toString(36).slice(2, 12);
+    const text = JSON.stringify({ id, method, params });
+    const content = this.s.nip04 ? await nip04Encrypt(this.s.sk, this.s.remote, text) : ZK.nip44.encrypt(text, ZK.nip44.convKey(this.s.sk, this.s.remote));
+    const ev = await signWithKey(this.s.sk, { kind: 24133, content, tags: [["p", this.s.remote]] });
+    const msg = JSON.stringify(["EVENT", ev]);
+    this.s.relays.forEach(u => { const w = this.socks[u]; if (w && w.readyState === 1) w.send(msg); else if (w) w.addEventListener("open", () => w.send(msg), { once: true }); });
+    return new Promise((ok, no) => { this.wait[id] = { ok, no }; setTimeout(() => { if (this.wait[id]){ delete this.wait[id]; no(new Error("署名アプリから返事がありません")); } }, timeout); });
+  }
+  async getPublicKey(){ const r = await this.request("get_public_key", []); if (!/^[0-9a-f]{64}$/.test(r)) throw new Error("公開鍵がもらえませんでした"); return r; }
+  async signEvent(tmpl){ const r = await this.request("sign_event", [JSON.stringify({ created_at: Math.floor(Date.now() / 1000), tags: [], content: "", ...tmpl })]); const ev = JSON.parse(r); if (!ev || !ev.sig) throw new Error("署名がもらえませんでした"); return ev; }
+  close(){ Object.values(this.socks).forEach(w => { try { w.close(); } catch {} }); this.socks = {}; }
+}
+let remote = null;
+(() => { const s = store.get("oogiri.nc", null); if (s && s.sk && s.remote && s.user){ remote = new RemoteSigner(s); if (!me) me = s.user; } })();
+function saveRemote(){ if (remote) store.set("oogiri.nc", remote.s); }
+async function finishRemote(m){
+  try {
+    m.querySelector("#ncState").textContent = "つながりました。公開鍵をもらっています…";
+    const pk = await remote.getPublicKey(); remote.s.user = pk; saveRemote();
+    me = pk; store.set("oogiri.me", pk); store.set("oogiri.via", "nip46");
+    requestProfiles([pk]); m.close(); paintLogin(); toast("署名アプリでログインしました"); route();
+  } catch (e){ m.querySelector("#ncState").textContent = e.message || "うまくいきませんでした"; }
+}
+function openLogin(){
+  const m = modal(`<h3>ログイン</h3><p class="muted" style="margin:0 0 10px">秘密鍵は入力しません。署名は、あなたの拡張や署名アプリがやります。</p>
+    ${window.nostr ? `<button class="btn big primary" id="lgExt">ブラウザ拡張でログイン（nos2x、Albyなど）</button>` : `<p class="muted" style="margin:0 0 6px">ブラウザ拡張（nos2x、Albyなど）は見つかりませんでした。</p>`}
+    <button class="btn big" id="lgNc" style="margin-top:8px">Amberでログイン（スマホの署名アプリ）</button>
+    <div id="ncBox" hidden></div>
+    <details style="margin-top:10px"><summary class="muted">bunker:// のURLで入る（nsec.appなど）</summary><form id="bkForm" class="row" style="margin-top:6px"><input type="text" id="bk" placeholder="bunker://…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn">つなぐ</button></form></details>
+    <p class="muted" id="ncState" style="margin:10px 0 0"></p>`, () => { if (remote && !remote.s.user){ remote.close(); remote = null; } });
+  if (m.querySelector("#lgExt")) m.querySelector("#lgExt").onclick = async () => {
+    try { me = await window.nostr.getPublicKey(); store.set("oogiri.me", me); store.set("oogiri.via", "nip07"); requestProfiles([me]); m.close(); paintLogin(); toast("ログインしました"); route(); }
+    catch { toast("ログインできませんでした"); }
+  };
+  m.querySelector("#lgNc").onclick = () => {
+    if (remote && !remote.s.user){ remote.close(); }
+    const sk = bytes2hex([...crypto.getRandomValues(new Uint8Array(32))]), secret = Math.random().toString(36).slice(2, 10);
+    remote = new RemoteSigner({ sk, remote: null, user: null, relays: NC_RELAYS, secret });
+    const perms = "sign_event:0,sign_event:1,sign_event:7,sign_event:9734,get_public_key";
+    const uri = `nostrconnect://${remote.pk}?${NC_RELAYS.map(r => "relay=" + encodeURIComponent(r)).join("&")}&secret=${secret}&perms=${encodeURIComponent(perms)}&name=${encodeURIComponent("Nostr大喜利")}${location.protocol === "https:" ? "&url=" + encodeURIComponent(location.origin) : ""}`;
+    const box = m.querySelector("#ncBox"); box.hidden = false;
+    box.innerHTML = `<a class="btn big red" href="${esc(uri)}" style="text-decoration:none;text-align:center;display:block;margin-top:8px">Amberを開く</a>
+      <p class="muted" style="margin:8px 0 0">このスマホにAmberが入っていれば、上のボタンで開いて「許可」してください。パソコンで開いているときは、スマホのAmberでこのQRを読んでください。</p>${qrSvg(uri)}<div class="row"><span class="spacer"></span><button class="btn" id="ncCopy">リンクをコピー</button></div>`;
+    box.querySelector("#ncCopy").onclick = () => copyText(uri);
+    m.querySelector("#ncState").textContent = "署名アプリの返事を待っています…";
+    remote.onConnect = () => finishRemote(m);
+  };
+  m.querySelector("#bkForm").onsubmit = async e => {
+    e.preventDefault();
+    let u; try { u = new URL(m.querySelector("#bk").value.trim()); } catch { m.querySelector("#ncState").textContent = "bunker:// のURLを貼ってください"; return; }
+    const rpk = (u.hostname || u.pathname.replace(/^\/+/, "")).toLowerCase(); const relays = u.searchParams.getAll("relay").filter(r => /^wss?:\/\//.test(r));
+    if (u.protocol !== "bunker:" || !/^[0-9a-f]{64}$/.test(rpk) || !relays.length){ m.querySelector("#ncState").textContent = "bunker:// のURLが読めませんでした"; return; }
+    if (remote && !remote.s.user) remote.close();
+    remote = new RemoteSigner({ sk: bytes2hex([...crypto.getRandomValues(new Uint8Array(32))]), remote: rpk, user: null, relays });
+    m.querySelector("#ncState").textContent = "つないでいます…（署名アプリで許可してください）";
+    try { await remote.request("connect", [rpk, u.searchParams.get("secret") || ""]); await finishRemote(m); }
+    catch (err){ m.querySelector("#ncState").textContent = err.message || "つなげませんでした"; }
+  };
+}
+// どの方法でも署名する：NIP-46 → NIP-07 → この端末の名無しの鍵
+async function signAny(tmpl){
+  if (me && remote && remote.s.user === me) return remote.signEvent(tmpl);
+  if (me && window.nostr) return window.nostr.signEvent({ created_at: Math.floor(Date.now() / 1000), tags: [], ...tmpl });
+  return signLocal(tmpl);
+}
+
+/* ========== 小窓とQR ========== */
+function modal(html, onClose){
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="sheet" role="dialog"><button class="x" aria-label="閉じる" data-close>×</button>${html}</div>`;
+  const close = () => { m.remove(); if (onClose) onClose(); };
+  m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) close(); });
+  m.close = close; document.body.appendChild(m); return m;
+}
+function qrSvg(text){ const q = ZK.qrcode(0, "M"); q.addData(text); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; }
+async function copyText(t, msg){ try { await navigator.clipboard.writeText(t); toast(msg || "コピーしました"); } catch { toast("コピーできませんでした。長押しでコピーしてください"); } }
+const pageUrl = h => location.origin + location.pathname + location.search + h;
+function openTopicQr(id){ const u = pageUrl("#/t/" + id); modal(`<h3>このお題に答えるQR</h3>${qrSvg(u)}<div class="wrapword">${esc(u)}</div><div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn" onclick="copyText('${esc(u)}')">コピー</button></div>`); }
+
+/* ========== Zap（NIP-57） ========== */
+function bolt11Sats(pr){
+  const m = String(pr || "").toLowerCase().match(/^ln(?:bc|tb|bcrt|tbs)(\d+)([munp]?)1/);
+  if (!m) return 0;
+  const mul = { "": 1e8, m: 1e5, u: 100, n: 0.1, p: 0.0001 }[m[2]];
+  return Math.floor(Number(m[1]) * mul);
+}
+function zapStats(receipts){
+  let sats = 0; const by = new Map(); const seen = new Set();
+  receipts.forEach(r => {
+    const b = r.tags.find(t => t[0] === "bolt11"); if (!b || seen.has(b[1])) return; seen.add(b[1]);
+    const v = bolt11Sats(b[1]); sats += v;
+    const d = r.tags.find(t => t[0] === "description");
+    try { const req = JSON.parse(d[1]); if (req && /^[0-9a-f]{64}$/.test(req.pubkey)) by.set(req.pubkey, (by.get(req.pubkey) || 0) + v); } catch {}
+  });
+  const top = [...by.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (top) requestProfiles([top[0]]);
+  return { sats, count: seen.size, top: top && top[1] > 0 ? top[0] : null };
+}
+async function signAnon(tmpl, skHex){
+  const sk = skHex ? new Uint8Array(hex2bytes(skHex)) : crypto.getRandomValues(new Uint8Array(32));
+  const pubkey = bytes2hex([...ZK.schnorr.getPublicKey(sk)]);
+  const ev = { pubkey, created_at: Math.floor(Date.now()/1000), kind: tmpl.kind, tags: tmpl.tags, content: tmpl.content };
+  ev.id = await sha256hex(JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]));
+  ev.sig = bytes2hex([...ZK.schnorr.sign(ev.id, sk)]);
+  Object.defineProperty(ev, "_sk", { value: bytes2hex([...sk]) });
+  return ev;
+}
+function lnurlpUrl(lud16){
+  const [name, dom] = lud16.trim().split("@");
+  const proto = /^localhost(:\d+)?$/.test(dom) ? "http" : "https";
+  return `${proto}://${dom}/.well-known/lnurlp/${encodeURIComponent(name)}`;
+}
+async function openZap(pk, noteId, onPaid){
+  requestProfiles([pk]);
+  let p = prof(pk);
+  if (!p || !p.lud16){ const evs = await pool.fetch([{ kinds: [0], authors: [pk] }], 4000); evs.forEach(setProfile); p = prof(pk); }
+  const lud = p && typeof p.lud16 === "string" && p.lud16.includes("@") ? p.lud16 : "";
+  if (!lud){ modal(`<h3>⚡Zap</h3><p>${esc(displayName(pk))} さんは、Zapの受け取り口（ライトニングアドレス）をまだ設定していないようです。</p>`); return; }
+  let amt = 100;
+  const m = modal(`<h3>⚡ ${esc(displayName(pk))} さんにZap</h3>
+    <div class="muted">${noteId ? "この投稿へのZap" : "この人へのZap"} ・ ${esc(lud)}</div>
+    <div class="amts">${[21, 100, 500, 1000, 5000].map(a => `<button class="btn ${a === amt ? "on" : ""}" data-a="${a}">${a.toLocaleString()}</button>`).join("")}</div>
+    <input type="number" id="zapAmt" inputmode="numeric" min="1" value="${amt}" aria-label="金額（sats）">
+    <input type="text" id="zapMsg" placeholder="ひとこと（なくてもよい）" style="margin-top:6px" maxlength="200">
+    <p class="muted" style="margin:6px 0">${me ? "あなたのアカウントでZapします。" : `ログインしていないので、${esc(displayName(devPk()))}（この端末の鍵）からのZapになります。`}</p>
+    <div class="row"><span class="spacer"></span><button class="btn red" id="zapGo">請求書をつくる</button></div>
+    <div id="zapOut"></div>`, () => { if (watch) pool.close(watch); });
+  let watch = null;
+  m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { amt = +b.dataset.a; m.querySelector("#zapAmt").value = amt; m.querySelectorAll("[data-a]").forEach(x => x.classList.toggle("on", x === b)); });
+  m.querySelector("#zapGo").onclick = async () => {
+    const out = m.querySelector("#zapOut"); const sats = Math.floor(+m.querySelector("#zapAmt").value);
+    if (!(sats > 0)){ toast("金額を入れてください"); return; }
+    m.querySelector("#zapGo").disabled = true; out.innerHTML = `<p class="muted">請求書を取りに行っています…</p>`;
+    try {
+      const url = lnurlpUrl(lud);
+      const info = await (await fetch(url)).json();
+      if (!info.callback) throw new Error("受け取り口が応答しません");
+      const msat = sats * 1000;
+      if (info.minSendable && msat < info.minSendable) throw new Error(`最低 ${Math.ceil(info.minSendable / 1000)} sats からです`);
+      if (info.maxSendable && msat > info.maxSendable) throw new Error(`最大 ${Math.floor(info.maxSendable / 1000)} sats までです`);
+      const cb = new URL(info.callback); cb.searchParams.set("amount", String(msat));
+      const lnurl = bechEncode("lnurl", [...new TextEncoder().encode(url)]);
+      const comment = m.querySelector("#zapMsg").value.trim();
+      let zapReq = null;
+      if (info.allowsNostr && info.nostrPubkey){
+        const tags = [["relays", ...RELAYS], ["amount", String(msat)], ["lnurl", lnurl], ["p", pk]];
+        if (noteId) tags.push(["e", noteId]);
+        const tmpl = { kind: 9734, content: comment, tags };
+        zapReq = await signAny(tmpl);
+        cb.searchParams.set("nostr", JSON.stringify(zapReq)); cb.searchParams.set("lnurl", lnurl);
+      } else if (comment && info.commentAllowed) cb.searchParams.set("comment", comment.slice(0, info.commentAllowed));
+      const inv = await (await fetch(cb.href)).json();
+      if (!inv.pr) throw new Error(inv.reason || "請求書がもらえませんでした");
+      out.innerHTML = `${qrSvg("lightning:" + inv.pr)}
+        <div class="row"><a class="btn red" href="lightning:${esc(inv.pr)}" style="text-decoration:none">ウォレットで払う</a><button class="btn" id="invCopy">請求書をコピー</button></div>
+        <p class="muted" id="zapState">${zapReq ? "払うと、ここに「届きました」と出ます。" : "この受け取り口はZapの記録に対応していないので、ふつうの送金になります。"}</p>${onPaid ? `<p class="muted" style="font-size:12px">届いたことが分からないときは：<button class="zapbtn" id="paidManual">払い終わった</button></p>` : ""}`;
+      if (onPaid) out.querySelector("#paidManual").onclick = () => { if (watch){ pool.close(watch); watch = null; } m.close(); onPaid(sats); };
+      out.querySelector("#invCopy").onclick = () => copyText(inv.pr, "請求書をコピーしました");
+      if (zapReq){
+        watch = pool.sub([{ kinds: [9735], "#p": [pk], since: Math.floor(Date.now()/1000) - 30 }], { keep: true, timeout: 600000, onEvent: ev => {
+          const b = ev.tags.find(t => t[0] === "bolt11");
+          if (b && b[1] === inv.pr){ const st = out.querySelector("#zapState"); if (st) st.outerHTML = `<div class="big-ok">⚡ ${sats.toLocaleString()} sats 届きました</div>`; toast("Zapが届きました"); if (onPaid){ setTimeout(() => m.close(), 1200); onPaid(sats, ev.id); } else onZapSent(sats); if (watch){ pool.close(watch); watch = null; } }
+        } });
+      }
+    } catch (e) {
+      out.innerHTML = `<p style="color:var(--red)">${esc(e.message || "うまくいきませんでした")}</p>`;
+      m.querySelector("#zapGo").disabled = false;
+    }
+  };
+}
+let onZapSent = () => {};
+
+/* ========== お題・回答・座布団 ========== */
+const TAG = "大喜利";
+const isTopic = ev => ev.kind === 1 && ev.tags.some(t => t[0] === "t" && (t[1] === TAG || t[1] === "nostroogiri")) && !ev.tags.some(t => t[0] === "e");
+// NIP-10：返信先。markerがあれば reply を、なければ最後の e を見る
+function replyTarget(ev){
+  const es = ev.tags.filter(t => t[0] === "e" && /^[0-9a-f]{64}$/.test(t[1] || ""));
+  if (!es.length) return null;
+  const r = es.find(t => t[3] === "reply"); if (r) return r[1];
+  const root = es.find(t => t[3] === "root"); if (root && es.every(t => t[3] === "root" || t[3] === "mention")) return root[1];
+  return es[es.length - 1][1];
+}
+const isZabuton = ev => ev.kind === 7 && ev.content !== "-";
+const zabutonTarget = ev => { const es = ev.tags.filter(t => t[0] === "e"); return es.length ? es[es.length - 1][1] : null; };
+const cleanText = s => String(s || "").replace(/\n*#大喜利\s*$/u, "").replace(/\n*（Nostr大喜利[^）]*）\s*$/u, "").trim();
+const given = () => new Set(store.get("oogiri.given", []));
+function markGiven(id){ const g = given(); g.add(id); store.set("oogiri.given", [...g].slice(-2000)); }
+
+// 状態：お題ごとの回答と、回答ごとの座布団（だれがくれたか）
+const T = { topics: {}, answers: {}, zab: {}, zap: {} };
+function addAnswer(ev){ if (ev.kind !== 1 || !/\S/.test(ev.content)) return false; const t = replyTarget(ev); if (!t || !T.topics[t]) return false; (T.answers[t] = T.answers[t] || new Map()).set(ev.id, ev); return true; }
+function addZab(ev, owner){ if (!isZabuton(ev)) return false; const a = zabutonTarget(ev); if (!a) return false; if (owner && owner(a) === ev.pubkey) return false; (T.zab[a] = T.zab[a] || new Set()).add(ev.pubkey); return true; }
+// Zapのレシート（kind 9735）。e タグが回答を指すものを、請求書ごとに一度だけ数える
+function addZap(ev){ if (ev.kind !== 9735) return false; const e = ev.tags.find(t => t[0] === "e"), b = ev.tags.find(t => t[0] === "bolt11"); if (!e || !b) return false; const m = (T.zap[e[1]] = T.zap[e[1]] || new Map()); if (m.has(b[1])) return false; m.set(b[1], bolt11Sats(b[1])); return true; }
+const zapOf = id => (T.zap[id] ? [...T.zap[id].values()].reduce((x, y) => x + y, 0) : 0);
+const zapTxt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(n);
+const zabOf = id => (T.zab[id] ? T.zab[id].size : 0);
+const answerOwner = id => { for (const t in T.answers){ const a = T.answers[t].get(id); if (a) return a.pubkey; } return null; };
+
+function zabStack(n, big){
+  const k = Math.min(n, big ? 12 : 8);
+  return `<span class="zstack${big ? " big" : ""}" title="座布団${n}枚">${Array.from({ length: k }, (_, i) => `<i style="bottom:${i * (big ? 7 : 4)}px"></i>`).join("")}</span>`;
+}
+
+/* ========== 画面：ホーム ========== */
+let liveSubs = [];
+function stopLive(){ liveSubs.forEach(id => pool.close(id)); liveSubs = []; }
+async function viewHome(){
+  stopLive(); document.body.classList.remove("yose");
+  $("#app").innerHTML = `
+    <div class="hero"><p><b>お題</b>に、みんなが<b>回答</b>し、面白かったら<b>座布団</b>を出す。お題は #大喜利 の投稿、回答はその返信、座布団はリアクションなので、いつものNostrクライアントからも答えられます。秘密鍵は要りません。</p>
+      <div class="row"><span class="muted">あなたの芸名：<b id="stageName" data-pk="${myPk()}" data-role="name">${esc(displayName(myPk()))}</b></span>${me ? "" : `<button class="btn" onclick="openStageName()">芸名をつける</button>`}</div></div>
+    <h2>お題を出す</h2>
+    <div class="compose"><textarea id="odai" maxlength="200" placeholder="たとえば　こんなNostrクライアントは嫌だ。どんなの？"></textarea><div class="row"><span class="muted">#大喜利 をつけて投稿します</span><span class="spacer"></span><button class="btn red" id="odaiBtn">出題</button></div></div>
+    <h2>番付</h2><div id="banzuke" class="muted">集計中…</div>
+    <h2>お題</h2><div id="topics"><div class="loading">寄席を開けています<span class="dots"></span></div></div>`;
+  paintLogin();
+  $("#odaiBtn").onclick = async () => {
+    const t = $("#odai").value.trim(); if (!t) return; $("#odaiBtn").disabled = true;
+    const tail = location.protocol === "https:" ? `\n\n（Nostr大喜利で回答：${pageUrl("")}）` : "";
+    const ev = await publish({ kind: 1, content: `${t}\n\n#大喜利${tail}`, tags: [["t", TAG], ["t", "nostroogiri"], ["t", "nostrasia"]] });
+    $("#odaiBtn").disabled = false; if (ev){ T.topics[ev.id] = ev; location.hash = "#/t/" + ev.id; }
+  };
+  const since = Math.floor(Date.now() / 1000) - 86400 * 7;
+  const tops = (await pool.fetch([{ kinds: [1], "#t": [TAG, "nostroogiri"], since, limit: 60 }], 6000)).filter(isTopic);
+  tops.forEach(e => T.topics[e.id] = e);
+  const ids = tops.map(e => e.id);
+  if (!$("#topics")) return;
+  if (!ids.length){ $("#topics").innerHTML = `<p class="muted">まだお題がありません。最初の一題をどうぞ。</p>`; $("#banzuke").textContent = "まだだれも座布団をもらっていない。"; return; }
+  const ans = await pool.fetch([{ kinds: [1], "#e": ids, limit: 2000 }], 6000); ans.forEach(addAnswer);
+  const aids = Object.values(T.answers).flatMap(m => [...m.keys()]);
+  if (aids.length) (await pool.fetch([{ kinds: [7, 9735], "#e": aids.slice(0, 1500), limit: 5000 }], 6000)).forEach(ev => { addZab(ev, answerOwner); addZap(ev); });
+  if (!$("#topics")) return;
+  requestProfiles([...new Set([...tops.map(e => e.pubkey), ...Object.values(T.answers).flatMap(m => [...m.values()].map(a => a.pubkey))])]);
+  $("#topics").innerHTML = tops.sort((a, b) => b.created_at - a.created_at).map(t => {
+    const list = [...(T.answers[t.id] || new Map()).values()].sort((a, b) => zabOf(b.id) - zabOf(a.id) || a.created_at - b.created_at);
+    const best = list[0];
+    return `<a class="topic" href="#/t/${t.id}"><div class="odai">${esc(cleanText(t.content))}</div>
+      <div class="muted">出題 <span data-pk="${t.pubkey}" data-role="name">${esc(displayName(t.pubkey))}</span>・${ago(t.created_at)}・回答${list.length}</div>
+      ${best && (zabOf(best.id) || zapOf(best.id)) ? `<div class="best">${zabStack(zabOf(best.id))}${zapOf(best.id) ? `<span class="zap">⚡${zapTxt(zapOf(best.id))}</span>` : ""}<span>${esc(cleanText(best.content)).slice(0, 80)}</span></div>` : ""}</a>`;
+  }).join("");
+  const score = {}, sats = {}; for (const t in T.answers) for (const a of T.answers[t].values()){ score[a.pubkey] = (score[a.pubkey] || 0) + zabOf(a.id); sats[a.pubkey] = (sats[a.pubkey] || 0) + zapOf(a.id); }
+  Object.keys(sats).forEach(pk => { if (!(pk in score)) score[pk] = 0; });
+  const rank = Object.entries(score).filter(([pk, v]) => v > 0 || sats[pk] > 0).sort((a, b) => b[1] - a[1] || sats[b[0]] - sats[a[0]]).slice(0, 5);
+  $("#banzuke").innerHTML = rank.length ? `<ol class="rank">${rank.map(([pk, v], i) => `<li><span class="pos">${["横綱", "大関", "関脇", "小結", "前頭"][i]}</span>${avatarHtml(pk)}<b data-pk="${pk}" data-role="name">${esc(displayName(pk))}</b><span class="spacer"></span>${zabStack(v)}<span class="zn">${v}枚</span>${sats[pk] ? `<span class="zap">⚡${zapTxt(sats[pk])}</span>` : ""}</li>`).join("")}</ol><p class="muted" style="margin:4px 0 0">この1週間の座布団の合計。⚡は回答に届いたZap（sats）</p>` : "まだだれも座布団をもらっていない。";
+  document.querySelectorAll("#app [data-pk]").forEach(paintPerson);
+}
+
+/* ========== 画面：お題 ========== */
+async function viewTopic(id, yose){
+  stopLive(); document.body.classList.toggle("yose", !!yose);
+  $("#app").innerHTML = `<div class="loading">お題を探しています<span class="dots"></span></div>`;
+  let topic = T.topics[id];
+  if (!topic){ const r = await pool.fetch([{ ids: [id] }], 6000); topic = r.find(e => e.id === id); }
+  if (!topic){ $("#app").innerHTML = `<p>お題が見つかりませんでした。<a href="#/">もどる</a></p>`; return; }
+  T.topics[id] = topic; requestProfiles([topic.pubkey, myPk()]);
+  const myHash = location.hash; let sort = "zab"; let fresh = null;
+  const render = () => {
+    if (location.hash !== myHash) return;
+    const list = [...(T.answers[id] || new Map()).values()];
+    list.sort(sort === "zab" ? (a, b) => zabOf(b.id) - zabOf(a.id) || zapOf(b.id) - zapOf(a.id) || a.created_at - b.created_at : sort === "zap" ? (a, b) => zapOf(b.id) - zapOf(a.id) || zabOf(b.id) - zabOf(a.id) || a.created_at - b.created_at : (a, b) => b.created_at - a.created_at);
+    requestProfiles(list.map(a => a.pubkey));
+    if (yose) return renderYose(topic, list, fresh);
+    const g = given();
+    $("#answers").innerHTML = list.length ? list.map(a => `<article class="ans${a.id === fresh ? " new" : ""}">
+      <div class="ans-text">${renderBody(cleanText(a.content))}</div>
+      <div class="row"><span class="av-s" data-pk="${a.pubkey}" data-role="av"></span><span class="muted" data-pk="${a.pubkey}" data-role="name">${esc(displayName(a.pubkey))}</span></div><div class="row acts">${zabStack(zabOf(a.id))}<span class="zn">${zabOf(a.id)}</span>${zapOf(a.id) ? `<span class="zap">⚡${zapTxt(zapOf(a.id))}</span>` : ""}
+      ${a.pubkey === myPk() ? "" : `<button class="btn zbtn" data-a="${a.id}" data-p="${a.pubkey}" ${g.has(a.id) ? "disabled" : ""}>${g.has(a.id) ? "出した" : "座布団一枚"}</button><button class="btn red zapb" data-a="${a.id}" data-p="${a.pubkey}">⚡</button>`}</div></article>`).join("") : `<p class="muted">まだ回答がありません。一番乗りをどうぞ。</p>`;
+    $("#acount").textContent = `回答${list.length}`;
+    document.querySelectorAll("#answers [data-pk]").forEach(paintPerson);
+    document.querySelectorAll(".zapb").forEach(b => b.onclick = () => openZap(b.dataset.p, b.dataset.a));
+    document.querySelectorAll(".zbtn").forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = "出した";
+      const ev = await publish({ kind: 7, content: "+", tags: [["e", b.dataset.a], ["p", b.dataset.p], ["k", "1"]] }, { quiet: true });
+      if (ev){ markGiven(b.dataset.a); addZab(ev, answerOwner); render(); } else { b.disabled = false; b.textContent = "座布団一枚"; }
+    });
+  };
+  if (!yose){
+    $("#app").innerHTML = `<article class="page">
+      <div class="muted">お題　<span data-pk="${topic.pubkey}" data-role="name">${esc(displayName(topic.pubkey))}</span>・${ago(topic.created_at)}</div>
+      <div class="odai big">${esc(cleanText(topic.content))}</div>
+      <div class="compose"><textarea id="kotae" maxlength="280" placeholder="回答をどうぞ"></textarea><div class="row"><span class="muted">芸名：<b id="stageName" data-pk="${myPk()}" data-role="name">${esc(displayName(myPk()))}</b>${me ? "" : ` <button class="linkish" onclick="openStageName()">変える</button>`}</span><span class="spacer"></span><button class="btn red" id="kotaeBtn">答える</button></div></div>
+      <div class="row"><b id="acount"></b><span class="spacer"></span><button class="tab on" data-s="zab">座布団順</button><button class="tab" data-s="zap">⚡順</button><button class="tab" data-s="new">新着</button></div>
+      <div id="answers"><div class="loading">回答を集めています<span class="dots"></span></div></div></article>
+      <div class="share"><a class="btn" href="#/t/${id}/yose" style="text-decoration:none">寄席モード（会場の画面に映す）</a><button class="btn" onclick="openTopicQr('${id}')">このお題のQR</button><a class="btn" href="#/" style="text-decoration:none">もどる</a></div>`;
+    paintLogin(); document.querySelectorAll("#app [data-pk]").forEach(paintPerson);
+    document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sort = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x === b)); render(); });
+    $("#kotaeBtn").onclick = async () => {
+      const t = $("#kotae").value.trim(); if (!t) return; $("#kotaeBtn").disabled = true;
+      const ev = await publish({ kind: 1, content: t, tags: [["e", id, "", "root"], ["p", topic.pubkey], ["t", "大喜利回答"]] });
+      $("#kotaeBtn").disabled = false; if (ev){ $("#kotae").value = ""; addAnswer(ev); fresh = ev.id; sort = "new"; document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x.dataset.s === "new")); render(); }
+    };
+  }
+  // 回答と座布団をライブで受け取る
+  let ready = false;
+  liveSubs.push(pool.sub([{ kinds: [1], "#e": [id], limit: 500 }], { keep: true, timeout: 6000,
+    onEvent: ev => { if (addAnswer(ev)){ if (ready){ fresh = ev.id; } watchZab(); if (ready) render(); } },
+    onEose: () => { ready = true; render(); watchZab(); } }));
+  let zabSub = null, zabFor = "";
+  function watchZab(){
+    const ids = [...(T.answers[id] || new Map()).keys()]; const key = ids.join(","); if (!ids.length || key === zabFor) return; zabFor = key;
+    clearTimeout(watchZab.t); watchZab.t = setTimeout(() => {
+      if (zabSub) pool.close(zabSub);
+      zabSub = pool.sub([{ kinds: [7, 9735], "#e": ids.slice(0, 1000) }], { keep: true, timeout: 6000, onEvent: ev => { const z = addZap(ev); if ((addZab(ev, answerOwner) || z) && ready){ if (z && yose){ const e = ev.tags.find(t => t[0] === "e"); if (e) fresh = e[1]; } render(); } } });
+      liveSubs.push(zabSub);
+    }, 300);
+  }
+}
+
+/* ========== 寄席モード ========== */
+function renderYose(topic, list, fresh){
+  const top = list.slice().sort((a, b) => zabOf(b.id) - zabOf(a.id) || a.created_at - b.created_at).slice(0, 3);
+  const latest = list.slice().sort((a, b) => b.created_at - a.created_at);
+  const hero = latest.find(a => a.id === fresh) || latest[0];
+  const u = pageUrl("#/t/" + topic.id);
+  $("#app").innerHTML = `<div class="yose-wrap">
+    <div class="yose-top"><div class="yose-odai"><span class="lbl">お題</span>${esc(cleanText(topic.content))}</div><div class="yose-qr">${qrSvg(u)}<span>読んで答える</span></div></div>
+    <div class="yose-hero">${hero ? `<div class="yose-ans${hero.id === fresh ? " pop" : ""}">${esc(cleanText(hero.content))}</div><div class="yose-who"><span data-pk="${hero.pubkey}" data-role="name">${esc(displayName(hero.pubkey))}</span>　${zabStack(zabOf(hero.id), true)}<b>${zabOf(hero.id)}</b>${zapOf(hero.id) ? `<b class="zap">⚡${zapTxt(zapOf(hero.id))}</b>` : ""}</div>` : `<div class="yose-ans wait">回答を待っています</div>`}</div>
+    <div class="yose-cols"><div><div class="lbl">座布団</div>${top.map((a, i) => `<div class="yose-row"><b class="pos">${i + 1}</b><span class="t">${esc(cleanText(a.content))}</span><span class="n">${zabStack(zabOf(a.id))}${zabOf(a.id)}${zapOf(a.id) ? ` <span class="zap">⚡${zapTxt(zapOf(a.id))}</span>` : ""}</span></div>`).join("") || `<p class="muted">まだ</p>`}</div>
+      <div><div class="lbl">新着</div>${latest.slice(0, 5).map(a => `<div class="yose-row"><span class="t">${esc(cleanText(a.content))}</span><span class="n muted" data-pk="${a.pubkey}" data-role="name">${esc(displayName(a.pubkey))}</span></div>`).join("") || `<p class="muted">まだ</p>`}</div></div>
+    <div class="yose-foot"><span>回答${list.length}</span><span class="spacer"></span><a href="#/t/${topic.id}">寄席モードを出る</a></div></div>`;
+  document.querySelectorAll("#app [data-pk]").forEach(paintPerson);
+}
+
+/* ========== 作った人 ========== */
+// 作った人のnpub。ここにZapできる（作った人にZapする文化のため）
+const AUTHOR = "npub1qtynrywvmt02t7ys0j2fsgtwwr7vqddyrucc5a4t4xy2e4mm4stqx3lava";
+const authorPk = (() => { try { return parseNip19(AUTHOR).hex; } catch { return null; } })();
+function paintAuthor(){
+  const el = $("#author"); if (!el || !authorPk) return;
+  el.innerHTML = `<span class="av-s" data-pk="${authorPk}" data-role="av"></span> 作った人：<b data-pk="${authorPk}" data-role="name">${esc(displayName(authorPk))}</b>
+    <button class="btn" onclick="openZap(authorPk)">⚡作った人にZap</button><button class="btn" onclick="openAuthorQr()">npub</button>`;
+  el.querySelectorAll("[data-pk]").forEach(paintPerson);
+}
+function openAuthorQr(){ const n = npub(authorPk); modal(`<h3>作った人</h3>${qrSvg("nostr:" + n)}<div class="wrapword">${esc(n)}</div><div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn" onclick="copyText('${n}')">コピー</button></div>`); }
+
+/* ========== 道すじ ========== */
+function go(n){ location.hash = "#/"; }
+function route(){
+  paintLogin(); window.scrollTo(0, 0);
+  const h = location.hash; const m = h.match(/^#\/t\/([0-9a-f]{64})(\/yose)?$/);
+  if (m) viewTopic(m[1], !!m[2]); else viewHome();
+}
+window.addEventListener("hashchange", route);
+requestProfiles([myPk(), ...(authorPk ? [authorPk] : [])]);
+paintAuthor(); setTimeout(paintAuthor, 2500);
+route();
+showRelays();
+
+</script>
+</body>
+</html>
