@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nostr大喜利</title>
 <meta name="description" content="お題に答えて、面白い回答には座布団とZap。いつものNostrクライアントからも答えられる大喜利クライアント。秘密鍵は要らない。">
-<meta name="theme-color" content="#f4ecdb">
+<meta name="theme-color" content="#56351c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%236b3fa0'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='serif'>喜</text></svg>">
 <style>
 :root{--paper:#f4ecdb;--card:#fffaf0;--ink:#2a2018;--sub:#75685a;--line:#ddcfb5;--red:#a8261c;--red-ink:#fff7f0;--accent:#2f5d50;--zab:#6b3fa0;--gold:#c99400;--shadow:0 1px 0 #ddcfb5,0 6px 18px rgba(60,40,20,.08)}
@@ -91,12 +93,46 @@ body.yose .wrap{max-width:none;padding:2vw}
 body.yose .muted{color:#b9a58e}body.yose .zap{color:#f4d35e}
 @media (prefers-reduced-motion: reduce){.yose-ans.pop,.ans.new{animation:none}}
 @media (max-width:640px){.yose-cols{grid-template-columns:1fr}.yose-top{grid-template-columns:1fr}}
+/* ========== 道場 ========== */
+:root{--tatami:#c8c38c;--tatami2:#b9b47a;--heri:#23324a;--wood:#6b4426;--wood2:#56351c;--hinoki:#f3e3c3;--hinoki2:#ead5ad;--sumi:#1d1a16;--paper:#c8c38c;--card:#fbf3e2;--line:#cdb88f;--red:#b3261e;--shadow:0 2px 0 rgba(0,0,0,.18)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tatami:#4a4a33;--tatami2:#41412c;--heri:#121a28;--wood:#3b2614;--wood2:#2c1c0e;--hinoki:#2e271f;--hinoki2:#28221b;--sumi:#f1e6d2;--paper:#4a4a33;--card:#2b251e;--line:#4b4033}}
+:root[data-theme="dark"]{--tatami:#4a4a33;--tatami2:#41412c;--heri:#121a28;--wood:#3b2614;--wood2:#2c1c0e;--hinoki:#2e271f;--hinoki2:#28221b;--sumi:#f1e6d2;--paper:#4a4a33;--card:#2b251e;--line:#4b4033}
+body{background-color:var(--tatami);
+  background-image:
+    linear-gradient(90deg,var(--heri) 0 7px,transparent 7px 100%),
+    linear-gradient(180deg,var(--heri) 0 7px,transparent 7px 100%),
+    repeating-linear-gradient(180deg,rgba(0,0,0,.06) 0 1px,transparent 1px 4px);
+  background-size:380px 190px,380px 190px,auto;
+  background-attachment:fixed}
+.brush{font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif}
+header.top{background:linear-gradient(180deg,var(--wood) 0%,var(--wood2) 100%);background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px),linear-gradient(180deg,var(--wood),var(--wood2));border:0;border-bottom:4px solid #1d120a;margin:0 -16px 18px;padding:12px 16px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.logo{color:#fbf1de}
+.logo b{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-size:24px;letter-spacing:.12em;font-weight:400;text-shadow:0 1px 0 #000}
+.seal{background:#b3261e;border-radius:3px;width:auto;height:auto;padding:2px 6px;font-family:"Yuji Syuku",serif;font-weight:400;font-size:15px;line-height:1.2;writing-mode:vertical-rl;letter-spacing:.1em;border:2px solid #fbf1de;box-shadow:0 0 0 2px #b3261e}
+header.top .btn{border-color:#fbf1de;color:#fbf1de}
+h2{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-weight:400;font-size:22px;letter-spacing:.2em;border:0;padding:4px 14px 6px;margin:28px 0 10px;display:inline-block;background:var(--card);color:var(--sumi);border-radius:2px;box-shadow:var(--shadow);position:relative}
+h2::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--sumi);border-radius:0 0 2px 2px}
+.hero,.compose,.page,.sheet{background:var(--card);border:2px solid var(--sumi);border-radius:3px;box-shadow:var(--shadow)}
+.topic{background:linear-gradient(180deg,var(--hinoki),var(--hinoki2));background-image:repeating-linear-gradient(90deg,rgba(120,80,30,.06) 0 2px,transparent 2px 11px),linear-gradient(180deg,var(--hinoki),var(--hinoki2));border:2px solid var(--wood2);border-radius:3px;box-shadow:0 3px 0 var(--wood2);position:relative;padding-left:22px}
+.topic::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:5px;background:var(--red);border-radius:2px}
+.odai{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-weight:400;font-size:21px}
+.odai.big{font-size:27px}
+.page{background:var(--card)}
+ol.rank{background:linear-gradient(180deg,var(--wood),var(--wood2));padding:10px;border-radius:3px;border:2px solid #1d120a;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+ol.rank li{background:linear-gradient(180deg,var(--hinoki),var(--hinoki2));border:1px solid #1d120a;border-radius:2px;padding:6px 8px;flex-wrap:wrap;color:var(--sumi);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.pos{font-family:"Yuji Syuku",serif;background:var(--red);color:#fff;border-color:var(--red)}
+.btn.red{box-shadow:0 2px 0 #6e140f}
+.btn{border-radius:3px}
+footer{border-top:0;background:var(--card);border:2px solid var(--sumi);border-radius:3px;padding:12px 14px;color:var(--sub)}
+.tab{background:var(--card)}
+.share .btn,.hero .btn,footer .btn{background:var(--card)}
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="#/"><span class="seal">喜</span><b>Nostr大喜利</b></a>
+    <a class="logo" href="#/"><span class="seal">道場</span><b>Nostr大喜利</b></a>
     <span class="spacer"></span>
     <button class="btn" id="loginBtn">ログイン</button>
   </header>
