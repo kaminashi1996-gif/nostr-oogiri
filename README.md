@@ -18,7 +18,7 @@ https://kaminashi1996-gif.github.io/nostr-oogiri/
 ## 秘密鍵は入力しない
 
 - ブラウザ拡張（nos2x、Albyなど、NIP-07）
-- Amber などの署名アプリ（NIP-46、nostrconnect://）
+- Amber、Amethyst などの署名アプリ（NIP-46、nostrconnect://）
 - bunker:// のURL
 - ログインしなくても、その端末だけの名無しの鍵で遊べます
 

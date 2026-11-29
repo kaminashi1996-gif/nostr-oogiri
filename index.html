@@ -372,7 +372,7 @@ async function publish(tmpl, { quiet = false } = {}){
   let wait = null, cancel = null;
   if (me){
     const amber = remote && remote.s.user === me;
-    const how = amber ? "Amberに許可の画面が出ます。出てこないときは、Amberのアプリを開いてください。" : "拡張機能（nos2xなど）の許可の小窓が出ます。見当たらないときは、別の窓の裏に隠れていないか、ブラウザ右上の拡張機能のアイコンを見てください。Nostrの拡張機能が2つ以上入っていると、取り合って止まることがあります。そのときは使わない方をオフにしてください。";
+    const how = amber ? "署名アプリ（AmberやAmethyst）に許可の画面が出ます。出てこないときは、そのアプリを開いてください。" : "拡張機能（nos2xなど）の許可の小窓が出ます。見当たらないときは、別の窓の裏に隠れていないか、ブラウザ右上の拡張機能のアイコンを見てください。Nostrの拡張機能が2つ以上入っていると、取り合って止まることがあります。そのときは使わない方をオフにしてください。";
     const stop = new Promise((_, no) => { cancel = () => no(new Error("やめました")); });
     wait = modal(`<h3>署名を許可してください</h3><p class="muted" style="margin:0 0 8px">${how}許可すると、ここは自動で閉じます。</p><div class="row"><span class="spacer"></span><button class="btn" data-close>やめる</button></div>`, () => cancel && cancel());
     try { ev = await Promise.race([signAny(tmpl), stop]); }
@@ -482,7 +482,7 @@ async function finishRemote(m){
 function openLogin(){
   const m = modal(`<h3>ログイン</h3><p class="muted" style="margin:0 0 10px">秘密鍵は入力しません。署名は、あなたの拡張や署名アプリがやります。</p>
     ${window.nostr ? `<button class="btn big primary" id="lgExt">ブラウザ拡張でログイン（nos2x、Albyなど）</button>` : `<p class="muted" style="margin:0 0 6px">ブラウザ拡張（nos2x、Albyなど）は見つかりませんでした。</p>`}
-    <button class="btn big" id="lgNc" style="margin-top:8px">Amberでログイン（スマホの署名アプリ）</button>
+    <button class="btn big" id="lgNc" style="margin-top:8px">署名アプリでログイン（Amber、Amethystなど）</button>
     <div id="ncBox" hidden></div>
     <details style="margin-top:10px"><summary class="muted">bunker:// のURLで入る（nsec.appなど）</summary><form id="bkForm" class="row" style="margin-top:6px"><input type="text" id="bk" placeholder="bunker://…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn">つなぐ</button></form></details>
     <p class="muted" id="ncState" style="margin:10px 0 0"></p>`, () => { if (remote && !remote.s.user){ remote.close(); remote = null; } });
@@ -497,8 +497,8 @@ function openLogin(){
     const perms = "sign_event:0,sign_event:1,sign_event:7,sign_event:9734,sign_event:27235,get_public_key";
     const uri = `nostrconnect://${remote.pk}?${NC_RELAYS.map(r => "relay=" + encodeURIComponent(r)).join("&")}&secret=${secret}&perms=${encodeURIComponent(perms)}&name=${encodeURIComponent("Nostr大喜利")}${location.protocol === "https:" ? "&url=" + encodeURIComponent(location.origin) : ""}`;
     const box = m.querySelector("#ncBox"); box.hidden = false;
-    box.innerHTML = `<a class="btn big red" href="${esc(uri)}" style="text-decoration:none;text-align:center;display:block;margin-top:8px">Amberを開く</a>
-      <p class="muted" style="margin:8px 0 0">このスマホにAmberが入っていれば、上のボタンで開いて「許可」してください。パソコンで開いているときは、スマホのAmberでこのQRを読んでください。</p>${qrSvg(uri)}<div class="row"><span class="spacer"></span><button class="btn" id="ncCopy">リンクをコピー</button></div>`;
+    box.innerHTML = `<a class="btn big red" href="${esc(uri)}" style="text-decoration:none;text-align:center;display:block;margin-top:8px">署名アプリを開く</a>
+      <p class="muted" style="margin:8px 0 0">このスマホにAmberやAmethystなどの署名アプリが入っていれば、上のボタンで開いて「許可」してください（アプリを選ぶ画面が出たら、使う方を選びます）。パソコンで開いているときは、スマホの署名アプリでこのQRを読んでください。</p>${qrSvg(uri)}<div class="row"><span class="spacer"></span><button class="btn" id="ncCopy">リンクをコピー</button></div>`;
     box.querySelector("#ncCopy").onclick = () => copyText(uri);
     m.querySelector("#ncState").textContent = "署名アプリの返事を待っています…";
     remote.onConnect = () => finishRemote(m);
